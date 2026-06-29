@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Samsung</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght=600;700&family=Poppins:wght=300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #070707;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* =========================
+        WELCOME SCREEN
+        ========================= */
+        #welcome {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            background: #050505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+
+        #welcome.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #welcome h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 55px;
+            color: #FFD76A;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            animation: fadeDown 2s ease forwards;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        #welcome p {
+            font-size: 18px;
+            opacity: .8;
+            margin-bottom: 40px;
+            animation: fadeUp 2s ease forwards;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        #openBtn, .next-btn, .action-btn {
+            padding: 15px 45px;
+            font-size: 16px;
+            letter-spacing: 2px;
+            border: 2px solid gold;
+            background: transparent;
+            color: gold;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: .4s ease;
+            box-shadow: 0 0 20px rgba(255, 215, 0, .3);
+            margin-top: 25px;
+            font-weight: 500;
+        }
+
+        #openBtn:hover, .next-btn:hover, .action-btn:hover {
+            background: gold;
+            color: black;
+            box-shadow: 0 0 25px gold, 0 0 50px gold;
+            transform: translateY(-4px);
+        }
+
+        /* =========================
+        MAIN PAGE & PAGES CONTAINER
+        ========================= */
+        #main {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 2s ease, visibility 2s ease;
+            background: radial-gradient(circle at top, #2d2111, #050505 70%);
+            position: relative;
+            z-index: 2;
+        }
+
+        #main.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 55px;
+            text-align: center;
+            color: #FFD76A;
+            text-shadow: 0 0 20px rgba(255, 215, 0, .4);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            letter-spacing: 2px;
+            opacity: .85;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Pages System */
+        .page-content {
+            display: none;
+            width: 100%;
+            animation: fadeInCard 0.6s ease forwards;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Glass Card */
+        .card {
+            width: 750px;
+            max-width: 100%;
+            padding: 45px;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, .04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 215, 0, .15);
+            box-shadow: 0 15px 60px rgba(0, 0, 0, .6);
+            line-height: 1.8;
+            font-size: 18px;
+            text-align: center;
+            will-change: transform;
+            margin: 0 auto;
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: #FFD76A;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .card p {
+            color: #f2f2f2;
+        }
+
+        /* Album / Photo Gallery Grid */
+        .photo-album {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .photo-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            aspect-ratio: 1 / 1;
+            background: #222;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 8px;
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 14px;
+            opacity: .6;
+            letter-spacing: 2px;
+        }
+
+        /* =========================
+        CUSTOM POP-UP MODAL
+        ========================= */
+        #customModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        #customModal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background: #111;
+            border: 2px solid #ff4a4a;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(255, 74, 74, 0.3);
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+
+        #customModal.show .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box h3 {
+            color: #ff4a4a;
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .modal-box p {
+            font-size: 16px;
+            color: #ddd;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .close-modal-btn {
+            padding: 10px 30px;
+            background: #ff4a4a;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .close-modal-btn:hover {
+            background: #ff2b2b;
+            box-shadow: 0 0 15px #ff4a4a;
+        }
+
+        /* PARTICLES & ANIMATIONS */
+        canvas {
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Responsive */
+        @media(max-width: 768px) {
+            .title { font-size: 34px; }
+            .subtitle { font-size: 15px; margin-bottom: 20px; }
+            .card { padding: 30px 20px; font-size: 15px; line-height: 1.6; }
+            .card h2 { font-size: 24px; }
+            #welcome h1 { font-size: 32px; }
+            #welcome p { font-size: 15px; }
+            #openBtn, .next-btn, .action-btn { padding: 12px 35px; font-size: 15px; }
+            .photo-album { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcome">
+        <h1>Ada sesuatu buat kamu.</h1>
+        <p>Silakan buka halamannya sebelum tautan ini kedaluwarsa.</p>
+        <button id="openBtn">Buka Halaman ✨</button>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <section id="main">
+        <h1 class="title">Happy 20th Birthday, Samsung!</h1>
+        <p class="subtitle">Selamat memasuki usia kepala dua.</p>
+
+        <div class="page-content active" id="p1">
+            <div class="card">
+                <h2>A Little Message from Muti</h2>
+                <p>Nggak terasa ya, sekarang kamu sudah resmi berumur 20 tahun. Artinya, secara usia kamu sudah benar-benar masuk ke fase dewasa. Mulai sekarang, kurangi kebiasaan begadang yang kurang perlu dan jaga kesehatan dengan baik. Ingat, tanggung jawabnya sudah bukan seperti umur belasan lagi.</p>
+                <button class="next-btn" onclick="goToPage(2)">Lanjut</button>
+            </div>
+        </div>
+
+        <div class="page-content" id="p2">
+            <div class="card">
+                <h2>Memasuki Usia 20 Tahun</h2>
+                <p>Selamat datang di fase umur 20-an, Sam. Ini adalah waktu di mana kondisi fisik kita sudah mulai memberikan sinyal kalau kurang istirahat. Jadi, tolong lebih sadar diri untuk menjaga pola tidur. Jangan sampai aktivitas seharian terganggu hanya karena kamu terlalu sering tidur larut malam.</p>
+                <button class="next-btn" onclick="goToPage(3)">Lanjut</button>
+            </div>
+        </div>
+
+        <div class="page-content" id="p3">
+            <div class="card">
+                <h2>Tentang Nama "Samsung"</h2>
+                <p>Harus diakui, nama kamu memang sering memicu salah paham yang lucu kalau diceritakan ke orang lain. Tapi di balik nama "Samsung" yang ikonik itu, ada salah satu sahabat terbaik yang aku punya. Terima kasih sudah selalu menjadi teman cerita yang baik dan selalu ada di berbagai situasi.</p>
+                <button class="next-btn" onclick="goToPage(4)">Lihat Foto Galeri</button>
+            </div>
+        </div>
+
+        <div class="page-content" id="p4">
+            <div class="card">
+                <h2>Momen</h2>
+                <div class="photo-album">
+                    <div class="photo-item">
+                        <img src="foto1.jpg" alt="Foto Kenangan 1">
+                        <div class="photo-caption">Momen Kebersamaan</div>
+                    </div>
+                    <div class="photo-item">
+                        <img src="foto2.jpg" alt="Foto Kenangan 2">
+                        <div class="photo-caption">Kilas Balik</div>
+                    </div>
+                    <div class="photo-item">
+                        <img src="foto3.jpg" alt="Foto Kenangan 3">
+                        <div class="photo-caption">Cerita Kita</div>
+                    </div>
+                </div>
+                <button class="next-btn" onclick="goToPage(5)">Lihat Doa</button>
+            </div>
+        </div>
+
+        <div class="page-content" id="p5">
+            <div class="card">
+                <h2>Doa dan Harapan</h2>
+                <p>Di usiamu yang ke-20 ini, aku berdoa semoga kamu selalu diberikan kesehatan, dilancarkan dalam segala urusan kuliah maupun rencana masa depan, serta dimudahkan rezekinya. Semoga apa yang sedang kamu perjuangkan saat ini bisa segera terwujud. Tetaplah menjadi teman cerita yang baik seperti biasanya.</p>
+                <button class="next-btn" onclick="goToPage(6)">Halaman Akhir</button>
+            </div>
+        </div>
+
+        <div class="page-content" id="p6">
+            <div class="card">
+                <h2>Terima Kasih</h2>
+                <p>Sekali lagi, selamat ulang tahun yang ke-20, Samsung.<br><br>
+                Semoga semua harapan baik yang dituliskan di atas bisa berjalan selaras di kehidupan nyata kamu. Karena pesannya sudah selesai dibaca...</p>
+                
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                    <button class="action-btn" onclick="goToPage(1)">Baca Ulang</button>
+                    <button class="action-btn" style="border-color: #ff4a4a; color: #ff4a4a;" onclick="openModal()">Tagih Traktiran</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">Dibuat oleh sahabat terbaik kamu. ❤</div>
+    </section>
+
+    <div id="customModal">
+        <div class="modal-box">
+            <h3>Notice: Sesi Syukuran</h3>
+            <p>Berdasarkan kesepakatan pertemanan yang berlaku, karena hari ini adalah hari ulang tahunmu, maka kewajiban traktiran makan atau kopi sepenuhnya ada di tanganmu.<br><br><strong>Ditunggu informasi lokasi tempat makannya ya, Sam.</strong></p>
+            <button class="close-modal-btn" onclick="closeModal()">Siap, Atur Jadwal!</button>
+        </div>
+    </div>
+
+    <script>
+        const openBtn = document.getElementById("openBtn");
+        const welcome = document.getElementById("welcome");
+        const main = document.getElementById("main");
+        let isExperienceStarted = false;
+
+        openBtn.addEventListener("click", () => {
+            welcome.classList.add("hide");
+
+            setTimeout(() => {
+                main.classList.add("show");
+                document.body.style.overflowY = "auto";
+                isExperienceStarted = true;
+                animate();
+                floating();
+            }, 800);
+        });
+
+        // ==========================
+        // PAGES NAVIGATION SYSTEM
+        // ==========================
+        function goToPage(pageNum) {
+            const allPages = document.querySelectorAll('.page-content');
+            allPages.forEach(page => page.classList.remove('active'));
+            
+            const targetPage = document.getElementById(`p${pageNum}`);
+            if(targetPage) {
+                targetPage.classList.add('active');
+            }
+        }
+
+        // ==========================
+        // MODAL SYSTEM
+        // ==========================
+        function openModal() {
+            document.getElementById("customModal").classList.add("show");
+        }
+
+        function closeModal() {
+            document.getElementById("customModal").classList.remove("show");
+        }
+
+        // ==========================
+        // GOLD PARTICLES SYSTEM
+        // ==========================
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 3 + 1;
+                this.speed = Math.random() * 1.2 + 0.4;
+                this.alpha = Math.random() * 0.7 + 0.3;
+                this.dx = (Math.random() - 0.5) * 0.4;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.x += this.dx;
+
+                if (this.y > canvas.height) {
+                    this.y = -10;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(255, 215, 0, ${this.alpha})`;
+                ctx.shadowColor = "gold";
+                ctx.shadowBlur = 8;
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 120; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            if (!isExperienceStarted) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        // ==========================
+        // TITLE DYNAMIC GLOW
+        // ==========================
+        const title = document.querySelector(".title");
+        let glow = 10;
+        let direction = 0.5;
+
+        setInterval(() => {
+            glow += direction;
+            if (glow > 25) direction = -0.5;
+            if (glow < 8) direction = 0.5;
+            title.style.textShadow = `
+                0 0 ${glow}px rgba(255, 215, 0, 0.8),
+                0 0 ${glow * 2}px rgba(255, 215, 0, 0.4)
+            `;
+        }, 50);
+
+        // ==========================
+        // CARD FLOATING EFFECT
+        // ==========================
+        let angle = 0;
+        function floating() {
+            if (!isExperienceStarted) return;
+            angle += 0.015;
+            const activeCard = document.querySelector(".page-content.active .card");
+            if(activeCard) {
+                activeCard.style.transform = `translateY(${Math.sin(angle) * 6}px)`;
+            }
+            requestAnimationFrame(floating);
+        }
+
+        // ==========================
+        // MOUSE SPARKLE GENERATOR
+        // ==========================
+        document.addEventListener("mousemove", (e) => {
+            const sparkle = document.createElement("span");
+            sparkle.style.position = "fixed";
+            sparkle.style.left = e.clientX + "px";
+            sparkle.style.top = e.clientY + "px";
+            sparkle.style.width = "5px";
+            sparkle.style.height = "5px";
+            sparkle.style.borderRadius = "50%";
+            sparkle.style.background = "gold";
+            sparkle.style.pointerEvents = "none";
+            sparkle.style.boxShadow = "0 0 12px gold";
+            sparkle.style.zIndex = "999";
+            sparkle.style.transition = "transform 0.8s ease, opacity 0.8s ease";
+
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.style.opacity = "0";
+                sparkle.style.transform = "scale(2.5) translateY(10px)";
+            }, 20);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 800);
+        });
+    </script>
+</body>
+</html>
